@@ -1,74 +1,71 @@
 # Bubble Tiny Object Detection Review
 
-> 文献调研仓库（小目标检测 / Tiny object detection）——聚焦化学反应**气泡**在视频中的检测、分割与跟踪，用于统计：
-- `bubble_generated_coordinate`（气泡生成时坐标）
-- `bubble_generated_time`（气泡出现时间）
-- `bubble_separation_coordinate`（气泡脱离时坐标）
-- `bubble_separation_time`（气泡脱离时间）
-- `bubble_separation_size`（气泡脱离体积/体积代理）
-
-更新时间：2025-08-10
+本仓库整理了气泡检测与小目标检测相关的 **文献笔记、综述、表格与演示材料**，目标是为后续科研复现与改进提供系统的文献基础。
 
 ---
 
-## 🔭 调研目的（Objectives）
-- 梳理 **tiny/small object** 检测的发展脉络（CNN / Swin / Transformer / ReID / 多目标跟踪）
-- 对比各路线的 **核心思想、优势/局限、适配小目标的技巧**
-- 评估哪些方法最适合 **化学反应气泡（视频）** 的检测与事件统计
-- 给出一个 **最小可行方案（MVP）** 与后续实验建议
+## 📂 仓库结构
 
-## 🗂 方法分类（Method Taxonomy）
-- **CNN 系**：FPN/PAFPN/PANet、多尺度特征融合、YOLO(-tiny) 系、Head/Label Assignment 改进、超分辨/切片推理
-- **Swin Transformer**：移位窗口注意力、层级化金字塔特征，常作为强Backbone
-- **Transformer 检测器**：DETR、Deformable-DETR、DINO、Mask DINO（检测+实例分割统一）
-- **ReID/Tracking**：OC-SORT / ByteTrack / BoT-SORT（基于运动模型+弱外观），用于跨帧ID保持
-
-## 📚 已阅读论文列表（持续更新）
-> 建议在 `papers/` 目录放PDF；在 `notes/` 里记录阅读笔记；在 `literature_table.xlsx` 里维护对照表  
-> 下方示例格式：**[标题（年份）]（链接/DOI）** — *关键词*；一句话贡献；与气泡的相关性
-
-- 示例：**Deformable DETR (2020)** (https://arxiv.org/abs/2010.04159) — *multi-scale deformable attention*；更友好小目标；适合作为检测/分割基线
-- 示例：**DINO (2022)** (https://arxiv.org/abs/2203.03605) — *denoising anchor / query design*；DETR系SOTA之一
-- 示例：**Mask DINO (2023)** (https://arxiv.org/abs/2303.05499) — *统一检测+实例分割*；适合输出掩膜以估算体积
-- 示例：**ByteTrack (2022)** (https://arxiv.org/abs/2110.06864) — *低分数框参与匹配*；小目标/遮挡下不断轨
-
-> 🔗 把你实际看的论文逐条添加到这里；Excel表格会保存更完整字段。
-
-## 🧪 关键结论（Key Takeaways）
-- **实例分割优先**：对于气泡体积估计，Mask DINO 等实例分割器更合适（直接得到像素掩膜→面积/半径→体积/体积代理）。
-- **高分辨 + 切片推理**：小目标对分辨率极度敏感，训练/推理都应尽量高分辨并结合 tiling。
-- **跟踪以运动为主，外观为辅**：气泡外观相似，OC-SORT/ByteTrack 等基于运动的多目标跟踪更稳；外观(ReID)仅作弱特征。
-- **事件规则清晰**：用“与壁面连通性变化 + 上浮轨迹”判定生成/脱离时刻与坐标；体积用面积→等效半径推算。
-
-## 🗺️ 目录结构
-```
-bubble-tiny-object-detection-review/
-├── README.md
-├── ppt/
-│   └── bubble_detection_review.pptx
-├── papers/
-│   ├── CNN/
-│   ├── Swin/
-│   ├── Transformer/
-│   └── ReID/
-├── notes/
-│   ├── cnn_notes.md
-│   ├── swin_notes.md
-│   └── transformer_notes.md
-└── literature_table.xlsx
-```
-
-## 📝 使用建议
-1. **新增论文**：PDF 放入 `papers/<类别>/`；在 `literature_table.xlsx` 新增一行；在本 README 的“已阅读论文列表”追加条目  
-2. **做笔记**：在 `notes/` 对应类别的 `.md` 记录摘要/方法/亮点/与气泡相关性  
-3. **汇报**：编辑 `ppt/bubble_detection_review.pptx`，把示意图、对比结论、数据表格放进去  
-4. **版本管理**：频繁 commit，保证每次阅读都有可追踪记录
+- `notes/`  
+  - `cnn_notes.md` — 经典 CNN 系检测方法笔记（R-CNN, YOLO, FPN, SSD, etc.）  
+  - `swin_notes.md` — Swin Transformer 与其在小目标检测中的应用  
+  - `transformer_notes.md` — Transformer 系检测方法（DETR, Deformable DETR, DINO, RF-DETR 等）  
+- `ppt/` — 项目相关的汇报与展示材料  
+- `literature_table.xlsx` — 系统化文献表格（含分类、发表单位、年份等元数据）  
+- `README.md` — 本说明文档  
 
 ---
 
-## 📌 下一步（建议）
-- 精读 10–15 篇代表作，补全 Excel 表、PPT图示  
-- 选定 1 个分割器（Mask DINO 或强实例分割SOTA） + 1 个跟踪器（OC-SORT/ByteTrack）作为MVP路线  
-- 设计“生成/脱离”事件判定脚本与评估指标（时间/坐标/体积误差）
+## 🔑 研究任务背景
 
-> 如果需要，我会继续补充：数据集清单、常见增强策略、评测指标说明（mAP/mAR、IDF1/HOTA）等模板。
+**任务目标**  
+输入气泡视频 → 输出五个关键量：  
+
+- 生成坐标 / 时间  
+- 脱离坐标 / 时间  
+- 脱离大小（体积或面积）  
+
+**技术路线**  
+- **检测（Detection）**：识别气泡候选框及置信度  
+- **跟踪（Tracking）**：为同一气泡分配 ID，保持轨迹连续  
+- **事件判定**：定义生成与脱离时刻  
+- **参数计算**：提取气泡位置、体积及生命周期统计  
+
+---
+
+## 📑 文献分类与简表
+
+| 年份 | 文献 | 单位/作者 | 简要概述 | 权威程度 |
+|------|------|-----------|-----------|-----------|
+| 2023-2024 | W, Miwa S, Tsujimura R, et al. *Bubble feature extraction in subcooled flow boiling using AI-based object detection and tracking techniques* | SSRN | 提出基于 AI 检测+跟踪的气泡特征提取流程，涵盖生成与脱离事件 | 预印本 (SSRN) |
+| 2025 | Wang H, Wu X, Zhu H, et al. *Small object detection in aerial images: A survey* | Artificial Intelligence Review | 系统综述小目标检测挑战（尺寸小、样本不平衡、尺度多样等）及方法分类 | 综述 / 高影响期刊 |
+| 2024 | Camacho J, Alcaraz-Calero J M, García M T, et al. *Bubble Detection in Multiphase Flows Through Computer Vision and Deep Learning* | Mathematics | 提出 YOLOv9 框架下的气泡检测方案，用于多相流参数建模 | SCI 期刊 (MDPI) |
+| 2023 | Liu Z, Yu Y, Zhou X, et al. *Bubble detection, segmentation, and shape reconstruction* | Chemical Engineering Journal | 高气含率场景下，提出基于 Mask R-CNN 的分割检测方案 | 顶级工程期刊 (Elsevier) |
+| 2024 | Homan T A M, Deen N G. *Deep Learning Bubble Segmentation on a Shoestring* | Ind. & Eng. Chem. Res. | 提出轻量级 BubbleFinder，用于低成本分割气泡 | 化工期刊 (ACS) |
+| 2024 | Feng Qihan, et al. *Deep learning-based small object detection: A survey* | Image and Vision Computing | 聚焦小目标检测综述，提出增强输入分辨率等方法 | 综述 / Elsevier |
+| 2025 | Wang K, Li L, Zhang Y, et al. *SEMA-YOLO* | Remote Sensing | 提出轻量级小目标检测框架 SEMA-YOLO，提升遥感检测精度 | SCI 期刊 (MDPI) |
+| 2020 | Zhu X, Su W, Lu L, et al. *Deformable DETR* | ArXiv → CVPR track | 提出可变形 DETR，改善收敛速度和小目标检测效果 | 顶会 CVPR / 开源 |
+| 2022 | Zhang H, Fang C, Wang W, et al. *DINO* | ArXiv | 提出 DINO，改进 DETR 的去噪 anchor 机制 | 开源 / 顶会论文 |
+| 2025 | Syaifudin A, Latif G, Alshamrani S S, et al. *RF-DETR vs YOLOv12* | ArXiv | 对比 CNN 与 Transformer 检测器在水果检测中的表现 | 预印本 / 开源 |
+| 2021 | Zhang Y, Sun P, Jiang Y, et al. *ByteTrack* | ArXiv | 提出多目标跟踪方法，结合高低分框匹配，减少遮挡断轨 | ArXiv → CVPR 实用算法 |
+| 2021 | Liu Z, Lin Y, Cao Y, et al. *Swin Transformer* | ArXiv → ICCV | 提出 Swin Transformer，适合高分辨率视觉任务 | 顶会 ICCV / 高被引 |
+| 2024 | Li J, Lu C, Luo Q, et al. *Small object detection with Swin Transformer for tea buds* | PLOS ONE | 在 YOLOv8 中引入 Swin Transformer 提升小目标检测 | SCI 期刊 / 应用型 |
+
+---
+
+## ⚖️ 权威程度说明
+
+- **顶会论文 (CVPR / ICCV / NeurIPS 等)** → 高权威，方法创新性强  
+- **高影响期刊 (Elsevier / Springer / IEEE / ACS 等)** → 权威度高，工程与理论兼顾  
+- **综述论文** → 方法分类与趋势总结，研究指引  
+- **预印本 (ArXiv / SSRN)** → 前沿性强，但尚未经过正式审稿  
+- **应用型论文 (MDPI / PLOS ONE 等)** → 工程实现为主，权威度次之  
+
+---
+
+## 🚀 下一步工作
+
+- 整理 **分割方法**（Mask R-CNN, YOLOv8-Seg, Mask2Former, SAM2）与传统 CV 基线对比  
+- 补充 **跟踪算法**（BoT-SORT / DeepSORT / ByteTrack）实验复现  
+- 完成 **literature_table.xlsx** 的详细填充  
+- 在 `notes/` 中逐篇扩展 **方法解析** 与 **改进思路**  
